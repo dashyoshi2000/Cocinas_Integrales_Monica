@@ -22,10 +22,13 @@
     <!-- Custom CSS -->
     <link rel="stylesheet" href="styles.css">
 </head>
-<body class="november-theme">
+<body class="december-theme">
 
-    <!-- Contenedor de Pétalos de Cempasúchil y Hojas de Otoño (Temática de Noviembre) -->
-    <div class="november-particles" id="novemberParticles" aria-hidden="true"></div>
+    <!-- Contenedor de Copos de Nieve y Destellos Navideños (Temática de Diciembre) -->
+    <div class="december-particles" id="decemberParticles" aria-hidden="true"></div>
+
+    <!-- Música Navideña de Fondo -->
+    <audio id="christmasAudio" src="assets/audio/musica_navidad.mp3" loop preload="auto" autoplay></audio>
 
     <!-- Header / Navbar -->
     <header class="main-header" id="header">
@@ -33,7 +36,7 @@
             <a href="#inicio" class="logo">
                 <img src="assets/images/logo.png" alt="Cocinas Integrales Mónica Logo" class="logo-img">
                 <div class="logo-text">
-                    <span class="logo-title">MÓNICA <span class="cempasuchil-badge" title="Edición Especial de Noviembre">✿</span></span>
+                    <span class="logo-title">MÓNICA <span class="december-badge" title="Edición Especial de Diciembre">❄</span></span>
                     <span class="logo-subtitle">Cocinas Integrales</span>
                 </div>
             </a>
@@ -49,6 +52,9 @@
             </nav>
 
             <div class="header-actions">
+                <button class="btn-music-toggle" id="musicToggle" aria-label="Reproducir o pausar música navideña" title="Reproducir música navideña" aria-pressed="false">
+                    <i class="fas fa-play" id="musicToggleIcon" aria-hidden="true"></i>
+                </button>
                 <button class="btn-dark-toggle" id="darkModeToggle" aria-label="Cambiar entre tema oscuro y claro" title="Cambiar entre tema oscuro y claro">
                     <i class="fas fa-moon" id="darkModeIcon" aria-hidden="true"></i>
                 </button>
@@ -62,8 +68,8 @@
                 </button>
             </div>
         </div>
-        <!-- Guirnalda de Papel Picado (Visible en Temática de Noviembre) -->
-        <div class="papel-picado-bar" aria-hidden="true"></div>
+        <!-- Guirnalda de Luces Navideñas (Visible en Temática de Diciembre) -->
+        <div class="christmas-lights-bar" id="christmasLightsBar" aria-hidden="true"></div>
     </header>
 
     <!-- Main Content -->
@@ -80,11 +86,11 @@
             <div class="container hero-container">
                 <div class="hero-content">
                     <span class="hero-badge">
-                        <span class="november-badge-icon" aria-hidden="true">🌼</span>
-                        <span class="hero-badge-text" data-default="Diseño &amp; Carpintería de Alta Calidad" data-november="Especial de Noviembre · Tradición y Calidez en tu Hogar">Especial de Noviembre · Tradición y Calidez en tu Hogar</span>
+                        <span class="december-badge-icon" aria-hidden="true">🎄</span>
+                        <span class="hero-badge-text" data-default="Diseño &amp; Carpintería de Alta Calidad" data-december="Especial de Diciembre · Magia y Calidez en tu Hogar">Especial de Diciembre · Magia y Calidez en tu Hogar</span>
                     </span>
                     <h1 class="hero-title">Fabricamos la Cocina de tus Sueños</h1>
-                    <p class="hero-subtitle">Cocinas integrales a medida en Zumpango de Ocampo. En este mes de tradición y reunión familiar, renovamos el corazón de tu hogar con diseños modernos, clásicos e inteligentes.</p>
+                    <p class="hero-subtitle">Cocinas integrales a medida en Zumpango de Ocampo. Esta Navidad, celebra y comparte momentos inolvidables renovando el corazón de tu hogar con diseños modernos, clásicos e inteligentes.</p>
                     <div class="hero-cta-group">
                         <a href="#catalogo" class="btn btn-primary btn-lg">Ver Catálogo</a>
                         <a href="https://wa.me/525919170915?text=Hola!%20Me%20gustar%C3%ADa%20solicitar%20informaci%C3%B3n%20sobre%20una%20cocina%20integral." target="_blank" class="btn btn-outline btn-lg"><i class="fab fa-whatsapp"></i> WhatsApp</a>

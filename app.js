@@ -183,18 +183,24 @@ document.addEventListener('DOMContentLoaded', () => {
             const left = Math.random() * 100;
             const duration = (Math.random() * 9 + 11).toFixed(2); // 11s a 20s
             const delay = (Math.random() * -20).toFixed(2);
-            const swayMid = `${Math.floor(Math.random() * 64 - 32)}px`;
-            const swayEnd = `${Math.floor(Math.random() * 76 - 38)}px`;
+            const swayDuration = (Math.random() * 2.5 + 3.5).toFixed(2); // 3.5s a 6s
 
             particle.style.width = `${size}px`;
             particle.style.height = `${size}px`;
             particle.style.left = `${left}%`;
+            particle.style.webkitAnimationDuration = `${duration}s`;
             particle.style.animationDuration = `${duration}s`;
+            particle.style.webkitAnimationDelay = `${delay}s`;
             particle.style.animationDelay = `${delay}s`;
-            particle.style.setProperty('--sway-mid', swayMid);
-            particle.style.setProperty('--sway-end', swayEnd);
 
             particle.innerHTML = particleSVGs[i % particleSVGs.length];
+            const svgEl = particle.querySelector('svg');
+            if (svgEl) {
+                svgEl.style.webkitAnimationDuration = `${swayDuration}s`;
+                svgEl.style.animationDuration = `${swayDuration}s`;
+                svgEl.style.webkitAnimationDelay = `${delay}s`;
+                svgEl.style.animationDelay = `${delay}s`;
+            }
             decemberParticles.appendChild(particle);
         }
     }
@@ -222,9 +228,12 @@ document.addEventListener('DOMContentLoaded', () => {
     createDecemberParticles();
     createChristmasLights();
 
-    // Reajustar serie navideña al cambiar el tamaño de la ventana
+    // Reajustar serie navideña solo si cambia el ancho (evita reinicios al hacer scroll en móvil)
+    let lastWindowWidth = window.innerWidth;
     let lightsResizeTimer;
     window.addEventListener('resize', () => {
+        if (window.innerWidth === lastWindowWidth) return;
+        lastWindowWidth = window.innerWidth;
         clearTimeout(lightsResizeTimer);
         lightsResizeTimer = setTimeout(createChristmasLights, 200);
     });
@@ -237,7 +246,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const musicToggleIcon = document.getElementById('musicToggleIcon');
 
     if (christmasAudio && musicToggle && musicToggleIcon) {
-        christmasAudio.volume = 0.22;
+        try {
+            christmasAudio.volume = 0.22;
+        } catch (e) {
+            // Algunos navegadores móviles (ej. iOS Safari) ignoran cambios de volume por JS
+        }
+
+        let userPausedManually = false;
 
         function updateMusicButton(isPlaying) {
             musicToggle.classList.toggle('is-playing', isPlaying);
@@ -254,26 +269,50 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         function removeUnlockListeners() {
-            document.removeEventListener('pointerdown', unlockAutoplay);
-            document.removeEventListener('keydown', unlockAutoplay);
+            document.removeEventListener('click', unlockAutoplay, true);
+            document.removeEventListener('touchend', unlockAutoplay, true);
+            document.removeEventListener('touchstart', unlockAutoplay, true);
+            document.removeEventListener('keydown', unlockAutoplay, true);
+        }
+
+        function addUnlockListeners() {
+            document.addEventListener('click', unlockAutoplay, { capture: true, passive: true });
+            document.addEventListener('touchend', unlockAutoplay, { capture: true, passive: true });
+            document.addEventListener('touchstart', unlockAutoplay, { capture: true, passive: true });
+            document.addEventListener('keydown', unlockAutoplay, { capture: true, passive: true });
         }
 
         function unlockAutoplay(event) {
-            // Si el clic fue en el mismo botón de música, lo maneja su propio evento click
-            if (event && event.target && musicToggle.contains(event.target)) {
+            if (userPausedManually) {
                 removeUnlockListeners();
                 return;
             }
-            removeUnlockListeners();
-            christmasAudio.play().catch(() => {
-                updateMusicButton(false);
-            });
+            // Si el toque/clic fue en el botón de música, su propio handler lo gestiona
+            if (event && event.target && musicToggle.contains(event.target)) {
+                return;
+            }
+            christmasAudio.muted = false;
+            const attempt = christmasAudio.play();
+            if (attempt !== undefined) {
+                attempt
+                    .then(() => {
+                        removeUnlockListeners();
+                        updateMusicButton(true);
+                    })
+                    .catch(() => {
+                        // Mantener listeners activos hasta recibir un gesto válido (click/touchend en móvil)
+                    });
+            }
         }
 
-        christmasAudio.addEventListener('play', () => updateMusicButton(true));
+        christmasAudio.addEventListener('play', () => {
+            removeUnlockListeners();
+            updateMusicButton(true);
+        });
         christmasAudio.addEventListener('pause', () => updateMusicButton(false));
 
         // Intentar reproducir automáticamente al abrir la página
+        christmasAudio.muted = false;
         const playPromise = christmasAudio.play();
         if (playPromise !== undefined) {
             playPromise
@@ -281,21 +320,27 @@ document.addEventListener('DOMContentLoaded', () => {
                     updateMusicButton(true);
                 })
                 .catch(() => {
-                    // Si el navegador bloquea el autoplay inicial, arranca en el primer toque/clic
+                    // En celulares iOS/Android el navegador exige un toque del usuario; arranca en el primero
                     updateMusicButton(false);
-                    document.addEventListener('pointerdown', unlockAutoplay, { passive: true });
-                    document.addEventListener('keydown', unlockAutoplay, { passive: true });
+                    addUnlockListeners();
                 });
         }
 
-        // Botón único para pausar y reproducir
+        // Botón único para pausar y reproducir (síncrono para iOS Safari / Android Chrome)
         musicToggle.addEventListener('click', () => {
             removeUnlockListeners();
-            if (christmasAudio.paused) {
-                christmasAudio.play().catch(() => {
-                    updateMusicButton(false);
-                });
+            if (christmasAudio.paused || christmasAudio.ended) {
+                userPausedManually = false;
+                christmasAudio.muted = false;
+                if (christmasAudio.readyState === 0) {
+                    christmasAudio.load();
+                }
+                const p = christmasAudio.play();
+                if (p !== undefined) {
+                    p.then(() => updateMusicButton(true)).catch(() => updateMusicButton(false));
+                }
             } else {
+                userPausedManually = true;
                 christmasAudio.pause();
             }
         });

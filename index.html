@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=20261203-2">
 </head>
 <body class="december-theme">
 
@@ -28,7 +28,9 @@
     <div class="december-particles" id="decemberParticles" aria-hidden="true"></div>
 
     <!-- Música Navideña de Fondo -->
-    <audio id="christmasAudio" src="assets/audio/musica_navidad.mp3" loop preload="auto" autoplay></audio>
+    <audio id="christmasAudio" loop preload="auto" playsinline webkit-playsinline>
+        <source src="assets/audio/musica_navidad.mp3" type="audio/mpeg">
+    </audio>
 
     <!-- Header / Navbar -->
     <header class="main-header" id="header">
@@ -480,6 +482,6 @@
     </div>
 
     <!-- Custom JS -->
-    <script src="app.js"></script>
+    <script src="app.js?v=20261203-2"></script>
 </body>
 </html>

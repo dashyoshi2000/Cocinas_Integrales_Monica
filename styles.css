@@ -1197,6 +1197,7 @@ body.december-theme .december-badge {
 
 body.december-theme .main-header {
     background-color: rgba(255, 255, 255, 0.9);
+    overflow: visible;
 }
 
 /* Guirnalda de Luces Navideñas bajo el Header (Serie con encendido y apagado) */
@@ -1244,7 +1245,7 @@ body.december-theme .christmas-lights-bar {
     width: 6px;
     height: 5px;
     margin-top: 7px;
-    background: #14532d;
+    background-color: #14532d;
     border-radius: 2px 2px 1px 1px;
     z-index: 2;
 }
@@ -1255,8 +1256,8 @@ body.december-theme .christmas-lights-bar {
     height: 14px;
     margin-top: -1px;
     border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
-    background: var(--bulb-color);
-    will-change: opacity, box-shadow, filter;
+    background-color: var(--bulb-color);
+    -webkit-animation: christmasSeriesBlink 1.8s ease-in-out infinite;
     animation: christmasSeriesBlink 1.8s ease-in-out infinite;
 }
 
@@ -1269,66 +1270,82 @@ body.december-theme .christmas-lights-bar {
     width: 2.5px;
     height: 4.5px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.78);
+    background-color: rgba(255, 255, 255, 0.8);
+    -webkit-transform: rotate(-12deg);
     transform: rotate(-12deg);
 }
 
 /* Colores de focos navideños */
 .christmas-light-unit.bulb-red .bulb-glass {
-    --bulb-color: #ef4444;
-    --bulb-off: #7f1d1d;
-    --bulb-glow: rgba(239, 68, 68, 0.95);
-    --bulb-glow-soft: rgba(239, 68, 68, 0.45);
+    color: #ef4444;
+    background-color: #ef4444;
 }
 
 .christmas-light-unit.bulb-gold .bulb-glass {
-    --bulb-color: #fbbf24;
-    --bulb-off: #78350f;
-    --bulb-glow: rgba(251, 191, 36, 0.95);
-    --bulb-glow-soft: rgba(251, 191, 36, 0.45);
+    color: #fbbf24;
+    background-color: #fbbf24;
 }
 
 .christmas-light-unit.bulb-green .bulb-glass {
-    --bulb-color: #22c55e;
-    --bulb-off: #14532d;
-    --bulb-glow: rgba(34, 197, 94, 0.95);
-    --bulb-glow-soft: rgba(34, 197, 94, 0.45);
+    color: #22c55e;
+    background-color: #22c55e;
 }
 
 .christmas-light-unit.bulb-warm .bulb-glass {
-    --bulb-color: #fef08a;
-    --bulb-off: #713f12;
-    --bulb-glow: rgba(254, 240, 138, 0.95);
-    --bulb-glow-soft: rgba(253, 224, 71, 0.45);
+    color: #fef08a;
+    background-color: #fef08a;
 }
 
 /* Alternancia de encendido y apagado (serie predeterminada de 2 canales) */
 .christmas-light-unit.phase-a .bulb-glass {
+    -webkit-animation-delay: 0s;
     animation-delay: 0s;
 }
 
 .christmas-light-unit.phase-b .bulb-glass {
+    -webkit-animation-delay: -0.9s;
     animation-delay: -0.9s;
+}
+
+@-webkit-keyframes christmasSeriesBlink {
+    0%, 44% {
+        opacity: 1;
+        -webkit-transform: scale(1.08);
+        transform: scale(1.08);
+        box-shadow: 0 0 8px 2px currentColor, 0 0 16px 3px currentColor;
+    }
+    50%, 94% {
+        opacity: 0.24;
+        -webkit-transform: scale(0.92);
+        transform: scale(0.92);
+        box-shadow: 0 0 0 0 transparent;
+    }
+    100% {
+        opacity: 1;
+        -webkit-transform: scale(1.08);
+        transform: scale(1.08);
+        box-shadow: 0 0 8px 2px currentColor, 0 0 16px 3px currentColor;
+    }
 }
 
 @keyframes christmasSeriesBlink {
     0%, 44% {
-        background: var(--bulb-color);
         opacity: 1;
-        filter: brightness(1.18);
-        box-shadow: 0 0 8px 2px var(--bulb-glow), 0 0 16px 4px var(--bulb-glow-soft);
+        -webkit-transform: scale(1.08);
+        transform: scale(1.08);
+        box-shadow: 0 0 8px 2px currentColor, 0 0 16px 3px currentColor;
     }
     50%, 94% {
-        background: var(--bulb-off);
-        opacity: 0.42;
-        filter: brightness(0.65);
-        box-shadow: none;
+        opacity: 0.24;
+        -webkit-transform: scale(0.92);
+        transform: scale(0.92);
+        box-shadow: 0 0 0 0 transparent;
     }
     100% {
-        background: var(--bulb-color);
         opacity: 1;
-        filter: brightness(1.18);
-        box-shadow: 0 0 8px 2px var(--bulb-glow), 0 0 16px 4px var(--bulb-glow-soft);
+        -webkit-transform: scale(1.08);
+        transform: scale(1.08);
+        box-shadow: 0 0 8px 2px currentColor, 0 0 16px 3px currentColor;
     }
 }
 
@@ -1400,11 +1417,14 @@ body.december-theme .contact-details a:hover {
     top: 0;
     left: 0;
     width: 100%;
-    height: 100%;
+    height: 100vh;
+    height: 100dvh;
     pointer-events: none;
     z-index: 998;
     overflow: hidden;
     display: none;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
 }
 
 body.december-theme .december-particles {
@@ -1415,10 +1435,12 @@ body.december-theme .december-particles {
     position: absolute;
     top: -40px;
     pointer-events: none;
-    will-change: transform, opacity;
     filter: drop-shadow(0 0 1px rgba(12, 74, 110, 0.72)) drop-shadow(0 2px 3px rgba(15, 23, 42, 0.28));
-    animation-name: snowFallAndSway;
+    -webkit-animation-name: snowFall;
+    animation-name: snowFall;
+    -webkit-animation-timing-function: linear;
     animation-timing-function: linear;
+    -webkit-animation-iteration-count: infinite;
     animation-iteration-count: infinite;
 }
 
@@ -1427,30 +1449,80 @@ body.december-theme .december-particles {
     width: 100%;
     height: 100%;
     shape-rendering: geometricPrecision;
+    -webkit-animation: snowSway 4.5s ease-in-out infinite alternate;
+    animation: snowSway 4.5s ease-in-out infinite alternate;
 }
 
 body.dark-theme.december-theme .december-particle {
     filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 7px rgba(186, 230, 253, 0.5));
 }
 
-@keyframes snowFallAndSway {
+@media (max-width: 768px) {
+    .december-particle {
+        filter: drop-shadow(0 1px 2px rgba(12, 74, 110, 0.45));
+    }
+    body.dark-theme.december-theme .december-particle {
+        filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.75));
+    }
+}
+
+@-webkit-keyframes snowFall {
     0% {
-        transform: translate3d(0, -40px, 0) rotate(0deg);
+        -webkit-transform: translate3d(0, -40px, 0);
+        transform: translate3d(0, -40px, 0);
         opacity: 0;
     }
     8% {
         opacity: 0.98;
     }
-    50% {
-        transform: translate3d(var(--sway-mid, 30px), 50vh, 0) rotate(180deg);
-        opacity: 0.96;
-    }
     90% {
-        opacity: 0.9;
+        opacity: 0.92;
     }
     100% {
-        transform: translate3d(var(--sway-end, -25px), 105vh, 0) rotate(360deg);
+        -webkit-transform: translate3d(0, 108vh, 0);
+        transform: translate3d(0, 108vh, 0);
         opacity: 0;
+    }
+}
+
+@keyframes snowFall {
+    0% {
+        -webkit-transform: translate3d(0, -40px, 0);
+        transform: translate3d(0, -40px, 0);
+        opacity: 0;
+    }
+    8% {
+        opacity: 0.98;
+    }
+    90% {
+        opacity: 0.92;
+    }
+    100% {
+        -webkit-transform: translate3d(0, 108vh, 0);
+        transform: translate3d(0, 108vh, 0);
+        opacity: 0;
+    }
+}
+
+@-webkit-keyframes snowSway {
+    0% {
+        -webkit-transform: translateX(-18px) rotate(0deg);
+        transform: translateX(-18px) rotate(0deg);
+    }
+    100% {
+        -webkit-transform: translateX(18px) rotate(180deg);
+        transform: translateX(18px) rotate(180deg);
+    }
+}
+
+@keyframes snowSway {
+    0% {
+        -webkit-transform: translateX(-18px) rotate(0deg);
+        transform: translateX(-18px) rotate(0deg);
+    }
+    100% {
+        -webkit-transform: translateX(18px) rotate(180deg);
+        transform: translateX(18px) rotate(180deg);
     }
 }
 
